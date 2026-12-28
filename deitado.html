@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Super Barber — A Aventura</title>
+<meta name="description" content="Jogo da rede Super Barber: junte tesouras douradas, use os produtos Power Barber e derrote a Juba Gigante!">
+<meta property="og:title" content="Super Barber — A Aventura">
+<meta property="og:description" content="Jogue agora: junte tesouras douradas e derrote a Juba Gigante!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://super-barber-jogo.netlify.app/">
+<meta property="og:image" content="https://super-barber-jogo.netlify.app/assets/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0b0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Super Barber">
+<style>
+html,body{margin:0;height:100%;background:#0d0b0a;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+body{position:fixed;inset:0}
+#jogo{position:absolute;left:0;top:0;border:0;display:block;background:#0d0b0a;transform-origin:0 0}
+#aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:rgba(0,0,0,.8);color:#fff;font:800 18px system-ui,sans-serif;padding:14px 22px;border-radius:16px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+#aviso.on{opacity:1}
+</style>
+</head>
+<body>
+<iframe id="jogo" title="Super Barber — A Aventura" allow="autoplay; fullscreen 'none'"></iframe>
+<div id="aviso">📱 Segure o celular deitado</div>
+<script>
+// O jogo já aparece deitado com o celular em pé, então funciona com a rotação do iPhone
+// bloqueada e dentro do navegador do Instagram. Se a tela girar de verdade, o jogo
+// volta ao normal sem recarregar, e a partida continua.
+const SO_JOGANDO = true; // true: deita só durante a partida (menus e digitação ficam em pé)
+const jogo = document.getElementById('jogo'), aviso = document.getElementById('aviso');
+const par = new URLSearchParams(location.search); par.set('deitado', '1');
+jogo.src = 'index.html?' + par;
+let antes = '', timer = 0;
+function jogando() { try { return jogo.contentDocument.body.classList.contains('playing'); } catch (e) { return false; } }
+function ajusta() {
+  const l = innerWidth, a = innerHeight, deita = a > l && (!SO_JOGANDO || jogando());
+  const chave = l + 'x' + a + deita; if (chave === antes) return;
+  const era = antes.endsWith('true'); antes = chave;
+  jogo.style.width = (deita ? a : l) + 'px';
+  jogo.style.height = (deita ? l : a) + 'px';
+  jogo.style.transform = deita ? 'translateX(' + l + 'px) rotate(90deg)' : 'none';
+  if (deita && !era) { aviso.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => aviso.classList.remove('on'), 2500); }
+  if (!deita) aviso.classList.remove('on');
+}
+addEventListener('resize', ajusta);
+addEventListener('orientationchange', () => { ajusta(); setTimeout(ajusta, 300); });
+setInterval(ajusta, 200); // garante o ajuste quando o iPhone não avisa que girou
+jogo.addEventListener('load', () => { try { jogo.contentWindow.focus(); } catch (e) {} });
+['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+ajusta();
+</script>
+</body>
+</html>

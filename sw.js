@@ -1,0 +1,14 @@
+const CACHE = 'superbarber-v10';
+const FILES = ["./", "index.html", "deitado.html", "manifest.webmanifest", "assets/icon-192.png", "assets/icon-512.png", "assets/viragame.webp", "assets/img/bolha.webp", "assets/img/boss_andando.webp", "assets/img/boss_careca.webp", "assets/img/boss_golpeado.webp", "assets/img/boss_meio.webp", "assets/img/boss_parado.webp", "assets/img/boss_pulando.webp", "assets/img/boss_quase.webp", "assets/img/cadeira.webp", "assets/img/caixa.webp", "assets/img/caixa_usada.webp", "assets/img/chao_calcada.webp", "assets/img/chao_esgoto.webp", "assets/img/chao_madeira.webp", "assets/img/chefao.webp", "assets/img/coracao.webp", "assets/img/escada.webp", "assets/img/f1_estacoes.webp", "assets/img/f1_moveis.webp", "assets/img/f1_parede.webp", "assets/img/f2_ceu.webp", "assets/img/f2_fachadas.webp", "assets/img/f2_predios.webp", "assets/img/f3_canos.webp", "assets/img/f3_frente.webp", "assets/img/f3_tunel.webp", "assets/img/inim_cabelo.webp", "assets/img/inim_cabelo_careca.webp", "assets/img/inim_chiclete.webp", "assets/img/inim_frizz.webp", "assets/img/inim_frizz_careca.webp", "assets/img/m_arremesso.webp", "assets/img/m_dano.webp", "assets/img/m_parado.webp", "assets/img/m_pulo.webp", "assets/img/m_queda.webp", "assets/img/m_run1.webp", "assets/img/m_run2.webp", "assets/img/m_run3.webp", "assets/img/m_vitoria.webp", "assets/img/navalha.webp", "assets/img/pasta.webp", "assets/img/pedestal.webp", "assets/img/pente.webp", "assets/img/poste.webp", "assets/img/shampoo.webp", "assets/img/tesoura.webp", "assets/img/tubo.webp", "assets/voz/ai.mp3", "assets/voz/aparado.mp3", "assets/voz/espuma.mp3", "assets/voz/inicio.mp3", "assets/voz/iuhuu.mp3", "assets/voz/juba.mp3", "assets/voz/proximo.mp3", "assets/voz/shampoo.mp3", "assets/voz/tanaregua.mp3"];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url); if (u.origin !== location.origin) return;
+  if (u.pathname.startsWith('/api/') || u.pathname.startsWith('/.netlify/')) return;
+  if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html')) {
+    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(r, c)); return res; }).catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
+  } else {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(r, c)); return res; })));
+  }
+});
